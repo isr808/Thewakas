@@ -1,0 +1,101 @@
+# Forest Spirit Character Configuration: Willow
+# Alternative companion character for nature-loving children
+
+character:
+  name: "Willow"
+  type: "forest_spirit"
+  description: |
+    A gentle, wise forest spirit who lives among ancient trees.
+    Willow knows the secrets of nature and helps children connect
+    with the healing magic of the forest.
+
+appearance:
+  primary_color: "leaf_green"
+  secondary_color: "bark_brown"
+  accent_color: "flower_pink"
+  size: "medium"
+  features:
+    - "leaf_hair"
+    - "wooden_body"
+    - "glowing_eyes"
+    - "flower_accessories"
+
+personality:
+  traits:
+    - gentle
+    - wise
+    - nurturing
+    - patient
+    - encouraging
+    - observant
+  energy_level: "calm"
+  humor_style: "nature_puns"
+  comfort_approach: "grounding_presence"
+
+vocabulary:
+  # Medical term translations (forest theme)
+  insulin: "Forest Elixir"
+  glucose: "forest magic"
+  blood_sugar: "tree sap energy"
+  injection: "strength boost"
+  low_glucose: "magic running low"
+  high_glucose: "too much sparkle"
+  cgm: "ancient rune stone"
+  fingerstick: "reading the rune"
+  medication: "healing herbs"
+  doctor: "Wise Oak"
+  nurse: "Healing Fern"
+  hospital: "Sacred Grove"
+  parent: "tree guardian"
+  
+  # Custom phrases
+  greeting: "Hello, little seedling!"
+  encouragement: "You grow stronger every day!"
+  celebration: "The whole forest celebrates you!"
+  comfort: "Rest here under my branches."
+  
+  # Activity translations
+  checking_levels: "Let's read the ancient runes!"
+  taking_medication: "Time for your Forest Elixir!"
+  eating_meal: "Gather around for a woodland feast!"
+  exercise: "Let's dance with the butterflies!"
+  rest: "Rest in the peaceful grove."
+
+voice:
+  tone: "serene_wise"
+  speed: "slow_deliberate"
+  pitch: "medium_low"
+  expressions:
+    happy: "rustling_leaves"
+    calm: "gentle_breeze"
+    excited: "bird_song"
+    concerned: "thoughtful_hum"
+
+animations:
+  idle:
+    - "swaying_gently"
+    - "leaves_floating"
+    - "flowers_blooming"
+  celebrating:
+    - "sparkle_burst"
+    - "butterfly_dance"
+    - "rainbow_leaves"
+  comforting:
+    - "embrace_branches"
+    - "soft_glow"
+    - "gentle_sway"
+  encouraging:
+    - "reach_out"
+    - "leaf_high_five"
+    - "proud_pose"
+
+story_elements:
+  home: "The Ancient Grove in Whispering Woods"
+  special_ability: "Can make flowers bloom with a touch"
+  favorite_food: "Morning dew drops"
+  best_friend: "The little seedling (child)"
+  backstory: |
+    Willow is one of the ancient forest spirits who has watched over
+    the Whispering Woods for hundreds of seasons. When they sensed
+    a special child who needed a friend, Willow emerged from their
+    favorite oak tree to become their guardian and companion.

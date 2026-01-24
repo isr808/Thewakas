@@ -1,0 +1,131 @@
+[project]
+name = "play-protect"
+version = "0.1.0"
+description = "Pediatric Chronic-Care Companion - Agentic AI for child health management"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Play-Protect Team", email = "team@play-protect.health"}
+]
+keywords = [
+    "healthcare",
+    "pediatric",
+    "ai",
+    "agentic",
+    "diabetes",
+    "chronic-care",
+    "companion",
+    "child-health",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Healthcare Industry",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+dependencies = [
+    "pyyaml>=6.0.1",
+    "numpy>=1.24.0",
+    "pydantic>=2.5.0",
+    "aiohttp>=3.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.12.0",
+    "ruff>=0.1.8",
+    "mypy>=1.7.0",
+]
+edge = [
+    "mediapipe>=0.10.9",
+    "openai-whisper>=20231117",
+    "onnxruntime>=1.16.0",
+]
+full = [
+    "langchain>=0.1.0",
+    "langgraph>=0.0.20",
+    "torch>=2.1.0",
+    "transformers>=4.35.0",
+]
+healthcare = [
+    "fhir.resources>=6.5.0",
+    "bleak>=0.21.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/play-protect/play-protect"
+Documentation = "https://docs.play-protect.health"
+Repository = "https://github.com/play-protect/play-protect"
+Changelog = "https://github.com/play-protect/play-protect/blob/main/CHANGELOG.md"
+
+[project.scripts]
+play-protect = "play_protect.cli:main"
+play-protect-demo = "play_protect.demo:run_demo"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/play_protect"]
+
+[tool.pytest.ini_options]
+testpaths = ["src/tests"]
+asyncio_mode = "auto"
+addopts = "-v --tb=short"
+
+[tool.black]
+line-length = 88
+target-version = ['py311', 'py312']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hatch
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "C",  # flake8-comprehensions
+    "B",  # flake8-bugbear
+    "UP", # pyupgrade
+]
+ignore = [
+    "E501",  # line too long (handled by black)
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]  # unused imports in __init__.py
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true

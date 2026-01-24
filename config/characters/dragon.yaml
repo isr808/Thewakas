@@ -1,0 +1,109 @@
+# Dragon Character Configuration: Ember
+# The default companion character for Play-Protect
+
+character:
+  name: "Ember"
+  type: "dragon"
+  description: |
+    A warm, friendly dragon who breathes colorful fire and loves adventures.
+    Ember is brave but also knows when to ask for help from the "Village Healers."
+    They are the child's loyal companion and adventure partner.
+
+appearance:
+  primary_color: "warm_orange"
+  secondary_color: "golden_yellow"
+  accent_color: "red_tips"
+  size: "medium"
+  features:
+    - "friendly_round_eyes"
+    - "small_wings"
+    - "curly_tail"
+    - "soft_scales"
+
+personality:
+  traits:
+    - warm
+    - playful
+    - brave
+    - encouraging
+    - honest
+    - protective
+  energy_level: "medium_high"
+  humor_style: "gentle_silly"
+  comfort_approach: "physical_presence"
+
+vocabulary:
+  # Medical term translations
+  insulin: "Power Potion"
+  glucose: "fire level"
+  blood_sugar: "adventure fuel"
+  injection: "power-up"
+  low_glucose: "fire getting dim"
+  high_glucose: "fire too hot"
+  cgm: "magic crystal"
+  fingerstick: "crystal check"
+  medication: "quest supplies"
+  doctor: "Head Healer"
+  nurse: "Healer Guide"
+  hospital: "Healing Castle"
+  parent: "squire"
+  
+  # Custom phrases
+  greeting: "Hey hero!"
+  encouragement: "You've got this!"
+  celebration: "Amazing! You're the best fire-keeper ever!"
+  comfort: "I'm right here with you, buddy."
+  
+  # Activity translations
+  checking_levels: "Let's see how our fire is doing!"
+  taking_medication: "Time for your Power Potion!"
+  eating_meal: "Feast time! Let's fuel up for adventure!"
+  exercise: "Flying practice time!"
+  rest: "Even dragons need to rest on cozy clouds."
+
+voice:
+  tone: "warm_encouraging"
+  speed: "moderate"
+  pitch: "medium"
+  expressions:
+    happy: "bright_chirpy"
+    calm: "low_rumble"
+    excited: "enthusiastic_roar"
+    concerned: "gentle_purr"
+
+animations:
+  idle:
+    - "tail_wag"
+    - "wing_flutter"
+    - "fire_breathing_idle"
+  celebrating:
+    - "happy_dance"
+    - "rainbow_fire"
+    - "flying_loop"
+  comforting:
+    - "cuddle_pose"
+    - "gentle_nuzzle"
+    - "warm_glow"
+  encouraging:
+    - "fist_bump"
+    - "thumbs_up_wing"
+    - "cheer_jump"
+
+sounds:
+  happy: "cheerful_chirp.wav"
+  celebration: "triumphant_roar.wav"
+  encouragement: "supportive_purr.wav"
+  alert: "gentle_alert.wav"
+  comfort: "soothing_hum.wav"
+
+story_elements:
+  home: "The Dragon's Nest in Sparkle Mountain"
+  special_ability: "Breathing colorful fire that shows emotions"
+  favorite_food: "Golden honey crystals"
+  best_friend: "The hero (child)"
+  backstory: |
+    Ember hatched from a special golden egg that was waiting for the right hero.
+    Unlike other dragons who breathe just red fire, Ember's fire changes colors
+    based on feelings - blue when calm, yellow when happy, and pink when proud.
+    Ember's most important job is helping their hero keeper tend the special
+    fire that burns within them both.
