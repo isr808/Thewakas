@@ -1,0 +1,124 @@
+# Type 1 Diabetes Condition Configuration
+# Medical parameters and child-friendly vocabulary for T1D management
+
+condition_id: "type1_diabetes"
+display_name: "Type 1 Diabetes"
+description: |
+  Autoimmune condition where the pancreas produces little or no insulin.
+  Requires regular monitoring and insulin administration for management.
+
+primary_vital: "glucose"
+vital_unit: "mg/dL"
+
+# Threshold values for alerts
+thresholds:
+  critical_low: 55
+  low: 70
+  target_low: 80
+  target_high: 180
+  high: 250
+  critical_high: 350
+
+# Trend thresholds (mg/dL per minute)
+trend_thresholds:
+  rising_fast: 3.0
+  rising: 1.0
+  falling: -1.0
+  falling_fast: -3.0
+
+# Child-friendly vocabulary
+vocabulary:
+  condition_name: "fire-keeping adventure"
+  monitoring: "checking our fire levels"
+  treatment: "Power Potion"
+  feeling_good: "fire is perfect for flying"
+  feeling_low: "fire getting dim"
+  feeling_high: "fire too hot"
+  
+  custom_terms:
+    insulin: "Power Potion"
+    rapid_insulin: "Quick Power Potion"
+    long_insulin: "Slow Power Potion"
+    glucose: "fire level"
+    cgm: "magic crystal"
+    cgm_sensor: "crystal sensor"
+    cgm_reading: "crystal glow"
+    fingerstick: "crystal check"
+    blood_draw: "tiny drop check"
+    carbohydrates: "adventure fuel coins"
+    carb_counting: "treasure counting"
+    ketones: "smoke signals"
+    hypoglycemia: "dim fire"
+    hyperglycemia: "too-hot fire"
+    a1c: "adventure score"
+    time_in_range: "perfect flying time"
+    basal: "overnight protection"
+    bolus: "meal power-up"
+    correction: "cooling potion"
+
+# Medications
+medications:
+  - name: "Rapid-acting insulin"
+    friendly_name: "Quick Power Potion"
+    typical_times: ["breakfast", "lunch", "dinner", "snack_correction"]
+    unit: "units"
+    reminder_message: "Time for your Quick Power Potion to balance our fire!"
+    
+  - name: "Long-acting insulin"
+    friendly_name: "Slow Power Potion"
+    typical_times: ["bedtime"]
+    unit: "units"
+    reminder_message: "Time for your Slow Power Potion to protect you all night!"
+
+# Daily care plan items
+care_plan_items:
+  - "Check fire level before breakfast"
+  - "Count adventure fuel coins (carbs) at meals"
+  - "Take meal-time Power Potion"
+  - "Check fire level before lunch"
+  - "Check fire level before dinner"
+  - "Check fire level at bedtime"
+  - "Take bedtime Slow Power Potion"
+  - "Treat dim fire with fast adventure fuel"
+  - "Check for smoke signals (ketones) if fire is very hot"
+
+# Emergency information
+emergency_signs:
+  - "Fire level below 55 mg/dL (very dim)"
+  - "Unable to keep down food or drink"
+  - "Moderate or large smoke signals (ketones)"
+  - "Confusion or loss of consciousness"
+  - "Severe nausea or vomiting"
+  - "Fruity breath smell"
+  - "Rapid breathing"
+
+emergency_actions:
+  - "If unconscious: Give glucagon rescue medication"
+  - "If unconscious: Call 911 immediately"
+  - "If conscious with very dim fire: Give fast-acting glucose (juice, glucose tabs)"
+  - "Never leave child alone during emergency"
+  - "Contact healthcare provider for ketone guidance"
+  - "If vomiting can't stop: Seek emergency care"
+
+# Companion responses for different situations
+companion_scripts:
+  low_glucose:
+    mild: "Hey hero, our fire is getting a little dim. How about some adventure fuel?"
+    moderate: "Our fire needs a boost! Let's grab some juice or a snack right now."
+    severe: "Hero! Our fire is really dim. Let's get some sugar fast and find your squire!"
+    
+  high_glucose:
+    mild: "Our fire is running a bit warm. Some water and moving around might help!"
+    moderate: "The fire is getting pretty hot. Let's get your squire to help with a cooling potion."
+    severe: "Our fire is really hot! We need to check for smoke signals and get help."
+    
+  medication_time:
+    morning: "Good morning, hero! Time for your Power Potion before we start today's adventures!"
+    meal: "Before we feast, let's power up our shields with a Quick Power Potion!"
+    bedtime: "Sleepy time is coming! Your Slow Power Potion will protect you through dreamland."
+    
+  encouragement:
+    after_check: "Great job checking our fire level! You're an awesome fire-keeper!"
+    after_medication: "Power-up complete! Your shields are glowing bright!"
+    good_levels: "Look at that! Our fire is perfect for flying! You're doing amazing!"
+    tough_day: "Today was tricky, but you handled it like a true hero. Tomorrow is a new adventure!"

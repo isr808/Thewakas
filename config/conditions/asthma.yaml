@@ -1,0 +1,148 @@
+# Asthma Condition Configuration
+# Medical parameters and child-friendly vocabulary for asthma management
+
+condition_id: "asthma"
+display_name: "Asthma"
+description: |
+  Chronic respiratory condition causing inflammation and narrowing of airways.
+  Requires regular medication and trigger avoidance for management.
+
+primary_vital: "peak_flow"
+vital_unit: "L/min"
+secondary_vital: "symptom_score"
+
+# Threshold values (percentage of personal best)
+thresholds:
+  critical_low: 50  # Red zone
+  low: 65           # Red zone
+  target_low: 80    # Green zone starts
+  target_high: 100  # Green zone
+  # No high thresholds for peak flow
+
+# Zone definitions
+zones:
+  green:
+    range: [80, 100]
+    description: "All clear - doing great!"
+    action: "Continue regular controller medication"
+  yellow:
+    range: [65, 79]
+    description: "Caution - wind power is down"
+    action: "May need rescue inhaler, contact parent"
+  red:
+    range: [0, 64]
+    description: "Danger - need help now"
+    action: "Use rescue inhaler, get adult help immediately"
+
+# Child-friendly vocabulary
+vocabulary:
+  condition_name: "wind-keeper adventure"
+  monitoring: "checking our wind power"
+  treatment: "Wind Boost"
+  feeling_good: "wind is flowing perfectly"
+  feeling_low: "wind needs a boost"
+  feeling_high: "wind is super strong"
+  
+  custom_terms:
+    peak_flow: "wind power meter"
+    peak_flow_meter: "wind wand"
+    rescue_inhaler: "Quick Wind Boost"
+    controller_inhaler: "Daily Wind Shield"
+    nebulizer: "Cloud Machine"
+    spacer: "Wind Tunnel"
+    wheeze: "squeaky breath"
+    cough: "wind hiccups"
+    trigger: "wind-stopper"
+    flare_up: "wind storm"
+    breathing_treatment: "cloud break"
+    puff: "wind whoosh"
+
+# Medications
+medications:
+  - name: "Rescue inhaler (albuterol)"
+    friendly_name: "Quick Wind Boost"
+    typical_times: ["as_needed"]
+    unit: "puffs"
+    reminder_message: "Your Quick Wind Boost is ready if you need it!"
+    
+  - name: "Controller inhaler"
+    friendly_name: "Daily Wind Shield"
+    typical_times: ["morning", "bedtime"]
+    unit: "puffs"
+    reminder_message: "Time for your Daily Wind Shield to keep your breath strong!"
+
+  - name: "Nebulizer treatment"
+    friendly_name: "Cloud Machine Boost"
+    typical_times: ["as_prescribed"]
+    unit: "treatment"
+    reminder_message: "Time to breathe in the healing clouds!"
+
+# Common triggers
+triggers:
+  - name: "Dust"
+    friendly_name: "Dusty clouds"
+    avoidance: "Keep rooms clean and use special covers"
+  - name: "Pollen"
+    friendly_name: "Flower dust"
+    avoidance: "Check flower dust levels before outdoor play"
+  - name: "Pet dander"
+    friendly_name: "Fuzzy friend dust"
+    avoidance: "Wash hands after petting animals"
+  - name: "Cold air"
+    friendly_name: "Ice wind"
+    avoidance: "Cover mouth with scarf in cold weather"
+  - name: "Exercise"
+    friendly_name: "Super fast flying"
+    avoidance: "Warm up slowly and use Wind Boost before if needed"
+  - name: "Smoke"
+    friendly_name: "Bad clouds"
+    avoidance: "Stay away from smoke and fires"
+
+# Daily care plan items
+care_plan_items:
+  - "Check wind power in the morning"
+  - "Take morning Daily Wind Shield"
+  - "Keep Quick Wind Boost nearby during play"
+  - "Avoid known wind-stoppers (triggers)"
+  - "Warm up before active adventures"
+  - "Check wind power if feeling breathless"
+  - "Take bedtime Daily Wind Shield"
+
+# Emergency information
+emergency_signs:
+  - "Quick Wind Boost not helping after 3 tries"
+  - "Can't speak in full sentences"
+  - "Blue lips or fingernails"
+  - "Very fast breathing"
+  - "Ribs showing with each breath"
+  - "Wind power in red zone (below 50%)"
+  - "Feeling very scared about breathing"
+
+emergency_actions:
+  - "Stay calm - panic makes breathing harder"
+  - "Sit upright to help breathing"
+  - "Use Quick Wind Boost (up to 4 puffs)"
+  - "Wait 4 minutes - if no better, give 4 more puffs"
+  - "If still struggling: Call 911"
+  - "Continue Quick Wind Boost every 20 minutes until help arrives"
+
+# Companion responses for different situations
+companion_scripts:
+  low_peak_flow:
+    yellow_zone: "Hmm, your wind power is a bit low today. Let's take it easy and maybe use your Quick Wind Boost."
+    red_zone: "Hero! Your wind power is really low. Use your Quick Wind Boost and let's get your tree guardian right away!"
+    
+  symptoms:
+    coughing: "I hear some wind hiccups! Let's rest and check your wind power."
+    wheezing: "That's a squeaky breath sound! Time to use your Quick Wind Boost."
+    short_of_breath: "Feeling a bit breathless? Sit down with me and we'll take slow breaths together."
+    
+  medication_time:
+    morning: "Good morning, wind-keeper! Your Daily Wind Shield will protect your breath all day!"
+    bedtime: "Sleepy time! Your Wind Shield will guard your breath through the night."
+    rescue: "Time for a Quick Wind Boost! Take a deep breath with me... that's it!"
+    
+  trigger_warning:
+    pollen_high: "The flower dust is really flying today! Maybe indoor adventures?"
+    cold_weather: "Brrr! The ice wind is out. Cover up before we explore!"
+    exercise: "Before we fly fast, let's warm up our wind with some slow stretches!"
