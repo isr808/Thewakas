@@ -40,10 +40,22 @@ Seeing code + graphs together is normal. After you hide code, the notebook becom
 | CMU dashboard | Operator-style view with status mix, gauges, and timeline |
 | Real-data hook | Same pipeline can later load helmet CSV instead of the simulator |
 
+## Add your own test data
+
+In the notebook, go to **Step 9 — Where to add YOUR test data**:
+
+1. Use the generated template CSV (`my_helmet_test_template.csv`) or upload your own
+2. Required columns: `timestamp`, `ch4_pct`, `co_ppm`, `co2_ppm`
+3. Set `USE_YOUR_DATA = True` and `YOUR_CSV_PATH = "your_file.csv"`
+4. Re-run that cell to score your data with the same AI + CMU pipeline
+
+A starter file is also in the repo: `data/sample_helmet_test.csv`
+
 ## Project layout
 
 ```
 notebooks/AI_Coal_Mine_Safety_PoC.ipynb   # Main Colab demo (start here)
+data/sample_helmet_test.csv              # Example CSV for testing your own values
 scripts/build_notebook.py                # Regenerates the notebook if needed
 requirements.txt                         # Local/runtime dependencies
 ```

@@ -732,42 +732,116 @@ render_cmu_dashboard(df, CONFIG, alert_feed)
 
 md(
     r"""
-## Step 9 — Swap simulator → real smart-helmet data
+## Step 9 — Where to add YOUR test data
 
-When hardware is ready, keep this **same pipeline**. Only the data loader changes.
+This is the place to plug in real (or sample) smart-helmet readings.
+
+### CSV format required
+
+Save a file like `my_helmet_test.csv` with these columns:
+
+| Column | Example | Meaning |
+|--------|---------|---------|
+| `timestamp` | `2026-08-04 08:00:00` | Reading time |
+| `ch4_pct` | `0.15` | Methane (% vol) |
+| `co_ppm` | `10` | Carbon monoxide (ppm) |
+| `co2_ppm` | `900` | Carbon dioxide (ppm) |
+
+Optional columns: `miner_id`, `zone`
+
+### How to test in Colab
+
+1. Run the next cell to create a **sample template CSV** (or upload your own)
+2. Set `USE_YOUR_DATA = True` and point `YOUR_CSV_PATH` to your file
+3. Run that cell — it reuses the same AI + alert + CMU pipeline
 """
 )
 
 code(
     r'''
+# =============================================================================
+# TEST DATA SLOT — edit this cell to check the code with your own readings
+# =============================================================================
+
 def load_real_sensor_data(path: str) -> pd.DataFrame:
-    """
-    Placeholder for production helmet / CMU ingestion.
-
-    Expected CSV columns (minimum):
-      timestamp, ch4_pct, co_ppm, co2_ppm
-    Optional:
-      miner_id, zone
-
-    Example:
-      df_real = load_real_sensor_data("helmet_stream.csv")
-      # then reuse: train_anomaly_model -> classify_reading -> CMU dashboard
-    """
+    """Load helmet / CMU CSV. Required columns: timestamp, ch4_pct, co_ppm, co2_ppm."""
     real = pd.read_csv(path, parse_dates=["timestamp"])
     required = {"timestamp", "ch4_pct", "co_ppm", "co2_ppm"}
     missing = required - set(real.columns)
     if missing:
         raise ValueError(f"Missing columns for helmet feed: {missing}")
+    if "miner_id" not in real.columns:
+        real["miner_id"] = CONFIG["miner_id"]
+    if "zone" not in real.columns:
+        real["zone"] = CONFIG["zone"]
     return real.sort_values("timestamp").reset_index(drop=True)
 
 
-# Demo path for later:
-# df = load_real_sensor_data("path/to/smart_helmet_readings.csv")
-# scaler, iso_forest, X_scaled = train_anomaly_model(df, CONFIG)
-# ... same classification + dashboard cells ...
+def score_and_classify(data: pd.DataFrame, cfg: dict, scaler, model, score_crit_cut: float):
+    """Reuse the trained model to score a new dataframe."""
+    out = data.copy()
+    X_scaled = scaler.transform(out[FEATURE_COLS].values)
+    out["anomaly_score"] = np.round(-model.decision_function(X_scaled), 4)
+    out["iso_outlier"] = model.predict(X_scaled) == -1
+    out["status"] = out.apply(
+        lambda r: classify_reading(r, cfg, score_crit_cut), axis=1
+    )
+    out["alert_reason"] = out.apply(lambda r: explain_alert(r, cfg), axis=1)
+    return out
 
-print("Real-sensor loader ready — uncomment and point to your helmet CSV when available.")
-print("Pipeline modules to reuse: train_anomaly_model, classify_reading, render_cmu_dashboard")
+
+# --- 1) Create a starter template you can download / edit --------------------
+template = pd.DataFrame({
+    "timestamp": pd.date_range("2026-08-04 08:00:00", periods=12, freq="30min"),
+    "ch4_pct":   [0.10, 0.12, 0.15, 0.40, 0.70, 1.10, 0.80, 0.30, 0.12, 0.11, 0.10, 0.09],
+    "co_ppm":    [8, 9, 10, 18, 30, 55, 40, 20, 10, 9, 8, 8],
+    "co2_ppm":   [800, 820, 900, 1500, 4000, 9000, 6000, 2000, 900, 850, 820, 800],
+    "miner_id":  CONFIG["miner_id"],
+    "zone":      CONFIG["zone"],
+})
+TEMPLATE_PATH = "my_helmet_test_template.csv"
+template.to_csv(TEMPLATE_PATH, index=False)
+print(f"Template saved in Colab as: {TEMPLATE_PATH}")
+print("Download it from the Colab file browser (left sidebar), edit values, re-upload if needed.\n")
+print(template.to_string(index=False))
+
+# --- 2) OPTIONAL: upload your own CSV in Colab --------------------------------
+# Uncomment these 3 lines in Google Colab to pick a file from your computer:
+# from google.colab import files
+# uploaded = files.upload()          # choose your CSV
+# YOUR_CSV_PATH = list(uploaded.keys())[0]
+
+# --- 3) Point to your test file and flip this switch --------------------------
+USE_YOUR_DATA = False                 # <-- set True to test your CSV
+YOUR_CSV_PATH = TEMPLATE_PATH         # <-- or "my_helmet_test.csv" after upload
+
+if USE_YOUR_DATA:
+    print("\nLoading YOUR test data from:", YOUR_CSV_PATH)
+    df_test = load_real_sensor_data(YOUR_CSV_PATH)
+    df_test = score_and_classify(df_test, CONFIG, scaler, iso_forest, SCORE_CRIT_CUT)
+    test_alerts = build_alert_feed(df_test)
+
+    print("\nStatus counts on your data:")
+    print(df_test["status"].value_counts().to_string())
+    print("\nAlert feed on your data:")
+    if test_alerts.empty:
+        print("  No sustained alerts.")
+    else:
+        display_cols = ["timestamp", "status", "ch4_pct", "co_ppm", "co2_ppm", "alert_reason"]
+        try:
+            display(test_alerts[display_cols].reset_index(drop=True))
+        except NameError:
+            print(test_alerts[display_cols].to_string(index=False))
+
+    plot_gas_timeseries(df_test, CONFIG)
+    render_cmu_dashboard(df_test, CONFIG, test_alerts)
+else:
+    print("\nUSE_YOUR_DATA is False — still using the built-in simulated dataset.")
+    print("To test your own readings:")
+    print("  1. Edit / upload a CSV with columns: timestamp, ch4_pct, co_ppm, co2_ppm")
+    print("  2. Set USE_YOUR_DATA = True")
+    print("  3. Set YOUR_CSV_PATH to your filename")
+    print("  4. Re-run this cell")
 '''
 )
 
