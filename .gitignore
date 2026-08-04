@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+*.executed.ipynb
+
+# Generated demo outputs (recreated when the notebook runs)
+coal_mine_safety_poc_*.csv
+notebooks/coal_mine_safety_poc_*.csv
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
