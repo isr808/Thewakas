@@ -48,11 +48,36 @@ md(
 
 md(
     r"""
+## Pitch mode (show this to investors)
+
+Seeing lots of code is normal in Colab. For a clean pitch screen, hide the code and only show outputs:
+
+1. Open this notebook in Colab
+2. **Runtime → Run all** (wait until the CMU dashboard appears at the bottom)
+3. Hide code: click the **three dots** under **View** / use **View → Show/hide code**  
+   (or collapse each code cell with the arrow next to it)
+4. Scroll and present **only** these outputs, in this order:
+
+| Order | What to show | What to say |
+|------:|--------------|-------------|
+| 1 | **Gas timeline charts** (3 panels) | “Simulated smart-helmet feed. Most of the shift is normal. Watch three hazards build gradually.” |
+| 2 | **Yellow / red dots on the charts** | “AI + safety rules mark Warning and Critical as gases rise — early detection, not just a late alarm.” |
+| 3 | **Anomaly score chart** | “Isolation Forest scores unusual *combinations* of CH₄, CO, and CO₂ — multi-gas intelligence.” |
+| 4 | **Alert feed** | “Operator messages with plain-language reasons — what the dispatcher would see.” |
+| 5 | **CMU dashboard** (last big figure) | “Central Monitoring Unit view: status mix, live gauges, and a full-shift timeline.” |
+| 6 | **Final pitch summary cell** | One-screen wrap-up for investors (auto-generated after Run all). |
+
+**Success check:** you should see ~1,200 readings, mostly 🟢 Safe, some 🟡 Warning, a few 🔴 Critical events (methane, CO, ventilation).
+"""
+)
+
+md(
+    r"""
 ## How to run (Google Colab)
 
 1. Open this notebook in [Google Colab](https://colab.research.google.com/)
 2. **Runtime → Run all**
-3. Scroll to the plots, alerts, and CMU dashboard
+3. Hide code (see Pitch mode above), then scroll to the plots, alerts, and CMU dashboard
 
 No sensors, IoT gateways, or cloud accounts required.
 """
@@ -743,6 +768,60 @@ def load_real_sensor_data(path: str) -> pd.DataFrame:
 
 print("Real-sensor loader ready — uncomment and point to your helmet CSV when available.")
 print("Pipeline modules to reuse: train_anomaly_model, classify_reading, render_cmu_dashboard")
+'''
+)
+
+md(
+    r"""
+## Pitch summary (investor one-pager)
+
+Run the cell below after **Run all**. This is the slide-style wrap-up you can leave on screen at the end of the demo.
+"""
+)
+
+code(
+    r'''
+def print_pitch_summary(data: pd.DataFrame, alerts: pd.DataFrame, cfg: dict):
+    """Investor-facing wrap-up — keep this on screen at the end of the pitch."""
+    counts = data["status"].value_counts()
+    n_safe = int(counts.get(STATUS_SAFE, 0))
+    n_warn = int(counts.get(STATUS_WARN, 0))
+    n_crit = int(counts.get(STATUS_CRIT, 0))
+
+    print("=" * 72)
+    print("INVESTOR PITCH SUMMARY — AI Coal Mine Safety PoC")
+    print("=" * 72)
+    print(
+        f"\nWhat we proved today (software-only):\n"
+        f"  • Smart-helmet style feed: {len(data):,} readings of CH4 + CO + CO2\n"
+        f"  • AI model: Isolation Forest learns normal multi-gas behaviour\n"
+        f"  • Live triage: {STATUS_SAFE} {n_safe} | {STATUS_WARN} {n_warn} | {STATUS_CRIT} {n_crit}\n"
+    )
+    print("Hazards the system caught in this demo shift:")
+    if alerts is None or alerts.empty:
+        print("  (no sustained alerts)")
+    else:
+        for i, (_, row) in enumerate(alerts.iterrows(), start=1):
+            print(f"  {i}. {row['status']} @ {row['timestamp']}")
+            print(f"     {row['alert_reason']}")
+    print(
+        "\nWhy this matters:\n"
+        "  • Early detection on GRADUAL build-ups (not only sudden spikes)\n"
+        "  • Explainable alerts for the Central Monitoring Unit (CMU)\n"
+        "  • Same pipeline later swaps simulator -> real smart-helmet sensors\n"
+    )
+    print(
+        "Next product steps (outside this PoC):\n"
+        "  1) Connect real CH4/CO/CO2 sensors on the helmet\n"
+        "  2) Stream readings into this CMU classifier\n"
+        "  3) Pilot with one mine section / one shift crew\n"
+    )
+    print("=" * 72)
+    print("Demo status: READY FOR PITCH  |  Hardware required: NONE")
+    print("=" * 72)
+
+
+print_pitch_summary(df, alert_feed, CONFIG)
 '''
 )
 

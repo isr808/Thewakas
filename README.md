@@ -10,9 +10,25 @@ Built for a startup investor pitch. Runs in **Google Colab** with no hardware, s
 
 ## Quick start (Google Colab)
 
-1. Open [`notebooks/AI_Coal_Mine_Safety_PoC.ipynb`](notebooks/AI_Coal_Mine_Safety_PoC.ipynb) in [Google Colab](https://colab.research.google.com/)
-2. **Runtime → Run all**
-3. Review the gas charts, alert feed, and Central Monitoring Unit (CMU) dashboard
+**Open this link (PR branch):**  
+https://colab.research.google.com/github/isr808/Thewakas/blob/cursor/coal-mine-safety-poc-c431/notebooks/AI_Coal_Mine_Safety_PoC.ipynb
+
+1. **Runtime → Run all**
+2. Wait until graphs + CMU dashboard appear
+3. **Hide code** so investors only see outputs: use Colab **View → Show/hide code** (or collapse code cells)
+4. Present in this order: gas charts → anomaly score → alert feed → CMU dashboard → final pitch summary
+
+Seeing code + graphs together is normal. After you hide code, the notebook becomes a clean demo screen.
+
+## What “correct” looks like
+
+| Check | Expected |
+|-------|----------|
+| Readings | ~1,200 samples over one simulated shift |
+| Status mix | Mostly 🟢 Safe, some 🟡 Warning, a few 🔴 Critical |
+| Alerts | About **3** sustained Critical events (methane, CO, poor ventilation) |
+| Dashboard | Pie chart + gauges + status timeline at the bottom |
+| Pitch summary | Final cell prints `Demo status: READY FOR PITCH` |
 
 ## What the PoC demonstrates
 
