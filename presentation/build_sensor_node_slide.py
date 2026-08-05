@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build gas sensing node + monitoring dashboard slide (CO, CH4, CO2, O2)."""
+"""Build gas sensing + central monitoring unit slide (CO, CH4, CO2, O2)."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ MUTED = (170, 164, 154)
 DIM = (110, 104, 96)
 PANEL = (14, 12, 11)
 PANEL_SOFT = (26, 22, 19)
-SCREEN = (10, 14, 18)
+SCREEN = (8, 12, 16)
 LINE = (90, 82, 70)
 CHIP = (18, 18, 20)
 PIN = (190, 175, 140)
@@ -51,12 +51,13 @@ DANGER = (220, 78, 54)
 TEAL = (72, 178, 168)
 BLUE = (90, 150, 210)
 GREEN = (110, 190, 120)
+STEEL = (55, 60, 68)
 
 GASES = [
-    {"base": "CO", "sub": "", "name": "Carbon monoxide", "color": DANGER, "value": "15", "unit": "ppm", "status": "watch"},
-    {"base": "CH", "sub": "4", "name": "Methane", "color": TEAL, "value": "2.15", "unit": "%", "status": "critical"},
-    {"base": "CO", "sub": "2", "name": "Carbon dioxide", "color": BLUE, "value": "0.40", "unit": "%", "status": "ok"},
-    {"base": "O", "sub": "2", "name": "Oxygen", "color": GREEN, "value": "19.8", "unit": "%", "status": "ok"},
+    {"base": "CO", "sub": "", "color": DANGER, "value": "15", "unit": "ppm", "status": "WATCH"},
+    {"base": "CH", "sub": "4", "color": TEAL, "value": "2.15", "unit": "%", "status": "CRITICAL"},
+    {"base": "CO", "sub": "2", "color": BLUE, "value": "0.40", "unit": "%", "status": "OK"},
+    {"base": "O", "sub": "2", "color": GREEN, "value": "19.8", "unit": "%", "status": "OK"},
 ]
 
 
@@ -79,12 +80,10 @@ def draw_chem(
     sub_w = int(draw.textlength(sub, font=font_sub)) if sub else 0
     total_w = main_w + (sub_w + 1 if sub else 0)
     total_h = font_main.size
-
     if "m" in anchor:
         x -= total_w // 2
     if anchor.endswith("m") or anchor == "mm":
         y -= total_h // 2
-
     draw.text((x, y), base, font=font_main, fill=fill)
     if sub:
         draw.text(
@@ -101,25 +100,20 @@ def prepare_background() -> Image.Image:
     scale = max(W / bg.width, H / bg.height)
     nw, nh = int(bg.width * scale), int(bg.height * scale)
     bg = bg.resize((nw, nh), Image.Resampling.LANCZOS)
-    left = (nw - W) // 2
-    top = (nh - H) // 2
+    left, top = (nw - W) // 2, (nh - H) // 2
     bg = bg.crop((left, top, left + W, top + H))
-
-    bg = ImageEnhance.Brightness(bg).enhance(0.38)
+    bg = ImageEnhance.Brightness(bg).enhance(0.36)
     bg = ImageEnhance.Contrast(bg).enhance(1.15)
-    bg = ImageEnhance.Color(bg).enhance(0.7)
+    bg = ImageEnhance.Color(bg).enhance(0.68)
 
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
-    od.rectangle((0, 0, W, H), fill=(6, 5, 4, 130))
-
-    for y in range(0, 220):
-        alpha = int(160 * (1 - y / 220) ** 0.75)
-        od.line([(0, y), (W, y)], fill=(5, 4, 3, alpha))
-    for y in range(H - 140, H):
-        t = (y - (H - 140)) / 140
-        od.line([(0, y), (W, y)], fill=(5, 4, 3, int(180 * t)))
-
+    od.rectangle((0, 0, W, H), fill=(5, 4, 3, 140))
+    for y in range(0, 200):
+        od.line([(0, y), (W, y)], fill=(4, 3, 2, int(170 * (1 - y / 200) ** 0.75)))
+    for y in range(H - 120, H):
+        t = (y - (H - 120)) / 120
+        od.line([(0, y), (W, y)], fill=(4, 3, 2, int(180 * t)))
     return Image.alpha_composite(bg.convert("RGBA"), overlay)
 
 
@@ -133,7 +127,19 @@ def draw_arrow(
     width: int = 3,
 ) -> None:
     draw.line((x0, y0, x1, y1), fill=color, width=width)
-    draw.polygon([(x1, y1), (x1 - 12, y1 - 7), (x1 - 12, y1 + 7)], fill=color)
+    # Directional head
+    dx, dy = x1 - x0, y1 - y0
+    length = math.hypot(dx, dy) or 1
+    ux, uy = dx / length, dy / length
+    px, py = -uy, ux
+    draw.polygon(
+        [
+            (x1, y1),
+            (x1 - 13 * ux + 7 * px, y1 - 13 * uy + 7 * py),
+            (x1 - 13 * ux - 7 * px, y1 - 13 * uy - 7 * py),
+        ],
+        fill=color,
+    )
 
 
 def draw_gas_canister(
@@ -143,55 +149,32 @@ def draw_gas_canister(
     gas: dict,
     font_chem: ImageFont.FreeTypeFont,
     font_chem_sub: ImageFont.FreeTypeFont,
-    scale: float = 1.0,
 ) -> None:
     d = ImageDraw.Draw(layer)
-    w, h = int(54 * scale), int(108 * scale)
+    w, h = 52, 100
     x0, y0 = cx - w // 2, cy - h // 2
     color = gas["color"]
-
-    d.rounded_rectangle(
-        (x0, y0 + 18, x0 + w, y0 + h),
-        radius=10,
-        fill=(*PANEL_SOFT, 245),
-        outline=(*color, 220),
-        width=2,
-    )
-    d.rounded_rectangle((x0 + 10, y0, x0 + w - 10, y0 + 26), radius=6, fill=(*color, 230))
-    d.rounded_rectangle(
-        (x0 + 12, y0 + 40, x0 + w - 12, y0 + 74),
-        radius=4,
-        fill=(38, 36, 32, 235),
-        outline=(*LINE, 150),
-        width=1,
-    )
+    d.rounded_rectangle((x0, y0 + 16, x0 + w, y0 + h), radius=9, fill=(*PANEL_SOFT, 245), outline=(*color, 220), width=2)
+    d.rounded_rectangle((x0 + 10, y0, x0 + w - 10, y0 + 24), radius=5, fill=(*color, 230))
+    d.rounded_rectangle((x0 + 11, y0 + 36, x0 + w - 11, y0 + 68), radius=4, fill=(38, 36, 32, 235), outline=(*LINE, 140), width=1)
     for i in range(3):
-        yy = y0 + 46 + i * 8
-        d.line((x0 + 16, yy, x0 + w - 16, yy), fill=(*LINE, 140), width=1)
+        yy = y0 + 42 + i * 7
+        d.line((x0 + 15, yy, x0 + w - 15, yy), fill=(*LINE, 130), width=1)
+    draw_chem(d, cx, y0 + h + 6, gas["base"], gas["sub"], font_chem, font_chem_sub, CREAM, anchor="mt")
 
-    draw_chem(d, cx, y0 + h + 8, gas["base"], gas["sub"], font_chem, font_chem_sub, CREAM, anchor="mt")
 
-
-def draw_tia_block(layer: Image.Image, cx: int, cy: int, font_small: ImageFont.FreeTypeFont) -> None:
+def draw_tia(layer: Image.Image, cx: int, cy: int, font_small: ImageFont.FreeTypeFont) -> None:
     d = ImageDraw.Draw(layer)
-    w, h = 118, 70
+    w, h = 100, 62
     x0, y0 = cx - w // 2, cy - h // 2
-    d.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=8, fill=(*PANEL_SOFT, 230), outline=(*LINE, 160), width=1)
-    # Op-amp triangle
-    tri = [(x0 + 28, y0 + 18), (x0 + 28, y0 + 52), (x0 + 62, y0 + 35)]
-    d.polygon(tri, outline=AMBER, fill=(40, 32, 18, 200))
-    # Sine wave
-    pts = []
-    for i in range(28):
-        sx = x0 + 70 + i
-        sy = y0 + 35 + int(10 * math.sin(i / 4.0))
-        pts.append((sx, sy))
-    if len(pts) > 1:
-        d.line(pts, fill=TEAL, width=2)
-    d.text((cx, y0 + h - 12), "TIA", font=font_small, fill=MUTED, anchor="mm")
+    d.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=7, fill=(*PANEL_SOFT, 235), outline=(*LINE, 150), width=1)
+    d.polygon([(x0 + 22, y0 + 14), (x0 + 22, y0 + 46), (x0 + 52, y0 + 30)], outline=AMBER, fill=(42, 32, 16, 210))
+    pts = [(x0 + 60 + i, y0 + 30 + int(8 * math.sin(i / 3.5))) for i in range(26)]
+    d.line(pts, fill=TEAL, width=2)
+    d.text((cx, y0 + h - 10), "TIA", font=font_small, fill=MUTED, anchor="mm")
 
 
-def draw_mcu_chip(
+def draw_esp32(
     layer: Image.Image,
     cx: int,
     cy: int,
@@ -199,161 +182,148 @@ def draw_mcu_chip(
     font_small: ImageFont.FreeTypeFont,
 ) -> None:
     d = ImageDraw.Draw(layer)
-    bw, bh = 300, 210
+    bw, bh = 250, 170
     x0, y0 = cx - bw // 2, cy - bh // 2
+    d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), radius=12, fill=(*PANEL, 250), outline=(*AMBER, 200), width=2)
+    for i in range(3):
+        yy = y0 + 36 + i * 18
+        d.line((x0 + 14, yy, x0 + 46, yy), fill=(*LINE, 100), width=2)
+        d.line((x0 + bw - 46, yy, x0 + bw - 14, yy), fill=(*LINE, 100), width=2)
 
-    d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), radius=14, fill=(*PANEL, 245), outline=(*AMBER, 190), width=2)
+    cw, ch = 136, 98
+    cx0, cy0 = cx - cw // 2, cy - ch // 2 - 4
+    d.rounded_rectangle((cx0, cy0, cx0 + cw, cy0 + ch), radius=8, fill=CHIP, outline=(65, 65, 70), width=2)
+    for i in range(5):
+        py = cy0 + 12 + i * 15
+        d.rectangle((cx0 - 14, py, cx0, py + 8), fill=PIN)
+        d.rectangle((cx0 + cw, py, cx0 + cw + 14, py + 8), fill=PIN)
+    d.text((cx, cy0 + ch // 2 - 8), "ESP32", font=font_chip, fill=CREAM, anchor="mm")
+    d.text((cx, cy0 + ch // 2 + 18), "MCU + ADC", font=font_small, fill=MUTED, anchor="mm")
 
-    # PCB traces
-    for i in range(4):
-        yy = y0 + 42 + i * 20
-        d.line((x0 + 18, yy, x0 + 58, yy), fill=(*LINE, 110), width=2)
-        d.line((x0 + bw - 58, yy, x0 + bw - 18, yy), fill=(*LINE, 110), width=2)
-
-    cw, ch = 160, 118
-    cx0, cy0 = cx - cw // 2, cy - ch // 2 - 6
-    d.rounded_rectangle((cx0, cy0, cx0 + cw, cy0 + ch), radius=9, fill=CHIP, outline=(65, 65, 70), width=2)
-
-    for i in range(6):
-        py = cy0 + 14 + i * 16
-        d.rectangle((cx0 - 16, py, cx0, py + 9), fill=PIN)
-        d.rectangle((cx0 + cw, py, cx0 + cw + 16, py + 9), fill=PIN)
-
-    d.text((cx, cy0 + ch // 2 - 10), "ESP32", font=font_chip, fill=CREAM, anchor="mm")
-    d.text((cx, cy0 + ch // 2 + 20), "MCU + ADC", font=font_small, fill=MUTED, anchor="mm")
-
-    ax, ay = x0 + bw - 38, y0 + 32
-    d.arc((ax - 10, ay - 10, ax + 10, ay + 10), 200, 340, fill=AMBER, width=2)
-    d.arc((ax - 18, ay - 18, ax + 18, ay + 18), 200, 340, fill=AMBER, width=2)
-    d.ellipse((ax - 3, ay - 3, ax + 3, ay + 3), fill=AMBER)
-
-    d.text((cx, y0 + bh - 22), "SENSOR NODE", font=font_small, fill=AMBER_SOFT, anchor="mm")
+    ax, ay = x0 + bw - 32, y0 + 28
+    d.arc((ax - 9, ay - 9, ax + 9, ay + 9), 200, 340, fill=AMBER, width=2)
+    d.arc((ax - 16, ay - 16, ax + 16, ay + 16), 200, 340, fill=AMBER, width=2)
+    d.ellipse((ax - 2, ay - 2, ax + 2, ay + 2), fill=AMBER)
+    d.text((cx, y0 + bh - 18), "FIELD NODE", font=font_small, fill=AMBER_SOFT, anchor="mm")
 
 
-def draw_gauge(
-    draw: ImageDraw.ImageDraw,
-    cx: int,
-    cy: int,
-    radius: int,
-    pct: float,
-    font_big: ImageFont.FreeTypeFont,
-    font_small: ImageFont.FreeTypeFont,
-) -> None:
-    """Semi-circle risk gauge."""
-    # Track
-    bbox = (cx - radius, cy - radius, cx + radius, cy + radius)
-    draw.arc(bbox, 180, 360, fill=(50, 46, 40), width=14)
-
-    # Color segments: green → amber → red
-    draw.arc(bbox, 180, 230, fill=GREEN, width=14)
-    draw.arc(bbox, 230, 300, fill=AMBER, width=14)
-    draw.arc(bbox, 300, 360, fill=DANGER, width=14)
-
-    # Needle
-    angle = math.radians(180 + 180 * min(max(pct, 0), 1))
-    nx = cx + int((radius - 18) * math.cos(angle))
-    ny = cy + int((radius - 18) * math.sin(angle))
-    draw.line((cx, cy, nx, ny), fill=CREAM, width=3)
-    draw.ellipse((cx - 6, cy - 6, cx + 6, cy + 6), fill=AMBER)
-
-    draw.text((cx, cy - 28), f"{int(pct * 100)}%", font=font_big, fill=DANGER, anchor="mm")
-    draw.text((cx, cy + 8), "CRITICAL", font=font_small, fill=AMBER_SOFT, anchor="mm")
-    draw.text((cx, cy + 28), "EXPLOSION RISK", font=font_small, fill=MUTED, anchor="mm")
+def draw_power_supply(layer: Image.Image, cx: int, cy: int, font_small: ImageFont.FreeTypeFont, font_tiny: ImageFont.FreeTypeFont) -> None:
+    d = ImageDraw.Draw(layer)
+    w, h = 110, 70
+    x0, y0 = cx - w // 2, cy - h // 2
+    d.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=8, fill=(30, 26, 22, 240), outline=(*DANGER, 160), width=1)
+    d.text((cx, y0 + 14), "5V PSU", font=font_small, fill=CREAM, anchor="mm")
+    d.line((x0 + 18, y0 + 36, x0 + 48, y0 + 36), fill=DANGER, width=3)
+    d.line((x0 + 62, y0 + 36, x0 + 92, y0 + 36), fill=(70, 70, 80), width=3)
+    d.text((x0 + 33, y0 + 52), "5V", font=font_tiny, fill=DANGER, anchor="mm")
+    d.text((x0 + 77, y0 + 52), "GND", font=font_tiny, fill=DIM, anchor="mm")
 
 
-def draw_trend(
-    draw: ImageDraw.ImageDraw,
-    box: tuple[int, int, int, int],
-    font_small: ImageFont.FreeTypeFont,
-) -> None:
-    x0, y0, x1, y1 = box
-    draw.rounded_rectangle((x0, y0, x1, y1), radius=8, fill=(8, 12, 16, 220), outline=(*LINE, 100), width=1)
-    draw.text((x0 + 12, y0 + 8), "TREND  ·  LAST 24 HRS", font=font_small, fill=DIM)
-
-    # Grid lines
-    for i in range(1, 4):
-        gy = y0 + 28 + i * ((y1 - y0 - 40) // 4)
-        draw.line((x0 + 12, gy, x1 - 12, gy), fill=(40, 45, 50), width=1)
-
-    # Rising CH4 trend (critical path)
-    pts = []
-    n = 24
-    for i in range(n):
-        t = i / (n - 1)
-        px = x0 + 16 + int(t * (x1 - x0 - 32))
-        # Slow rise then spike
-        base = 0.25 + 0.35 * t + 0.25 * (t**3)
-        py = y1 - 16 - int(base * (y1 - y0 - 50))
-        pts.append((px, py))
-    draw.line(pts, fill=DANGER, width=2)
-
-    # O2 gentle decline
-    pts2 = []
-    for i in range(n):
-        t = i / (n - 1)
-        px = x0 + 16 + int(t * (x1 - x0 - 32))
-        base = 0.7 - 0.15 * t
-        py = y1 - 16 - int(base * (y1 - y0 - 50))
-        pts2.append((px, py))
-    draw.line(pts2, fill=GREEN, width=2)
-
-    draw.text((x1 - 14, y0 + 8), "CH₄ ↑  O₂ ↓", font=font_small, fill=MUTED, anchor="ra")
-
-
-def draw_dashboard(
+def draw_central_monitoring_unit(
     layer: Image.Image,
     box: tuple[int, int, int, int],
     fonts: dict,
 ) -> None:
-    """Central operations monitor — 4 gases only."""
+    """Physical CMU rack + embedded operations display."""
     d = ImageDraw.Draw(layer)
     x0, y0, x1, y1 = box
 
-    # Bezel / monitor frame
-    d.rounded_rectangle((x0, y0, x1, y1), radius=18, fill=(22, 20, 18, 245), outline=(70, 64, 56), width=3)
-    d.rounded_rectangle((x0 + 14, y0 + 14, x1 - 14, y1 - 14), radius=12, fill=(*SCREEN, 255), outline=(40, 50, 60), width=1)
+    # Outer steel cabinet
+    d.rounded_rectangle((x0, y0, x1, y1), radius=16, fill=(28, 30, 34, 250), outline=(90, 95, 105), width=3)
+    # Rivets
+    for rx in (x0 + 18, x1 - 18):
+        for ry in (y0 + 24, y1 - 24):
+            d.ellipse((rx - 4, ry - 4, rx + 4, ry + 4), fill=STEEL)
 
-    # Top bar
-    d.rectangle((x0 + 14, y0 + 14, x1 - 14, y0 + 52), fill=(16, 22, 28, 255))
-    d.text(((x0 + x1) // 2, y0 + 33), "CENTRAL OPERATIONS CENTER", font=fonts["bar"], fill=AMBER, anchor="mm")
-    # Live dot
-    d.ellipse((x0 + 28, y0 + 26, x0 + 40, y0 + 38), fill=DANGER)
-    d.text((x0 + 48, y0 + 33), "LIVE", font=fonts["tiny"], fill=DANGER, anchor="lm")
+    # Header plate
+    d.rounded_rectangle((x0 + 20, y0 + 16, x1 - 20, y0 + 58), radius=6, fill=(18, 20, 24), outline=(*AMBER, 160), width=1)
+    d.text(((x0 + x1) // 2, y0 + 37), "CENTRAL MONITORING UNIT", font=fonts["cmu_title"], fill=AMBER, anchor="mm")
 
-    # 2×2 gas tiles
-    pad = 28
-    inner_l, inner_t = x0 + pad, y0 + 68
-    inner_r, inner_b = x1 - pad, y0 + 340
-    gap = 14
-    tw = (inner_r - inner_l - gap) // 2
-    th = (inner_b - inner_t - gap) // 2
+    # Status LEDs on cabinet
+    led_y = y0 + 78
+    for i, (label, color) in enumerate((("PWR", GREEN), ("LINK", TEAL), ("ALERT", DANGER))):
+        lx = x0 + 40 + i * 70
+        d.ellipse((lx, led_y, lx + 14, led_y + 14), fill=color)
+        d.text((lx + 20, led_y + 7), label, font=fonts["tiny"], fill=MUTED, anchor="lm")
 
-    status_color = {"ok": GREEN, "watch": AMBER, "critical": DANGER}
+    # Embedded monitor bezel
+    mx0, my0, mx1, my1 = x0 + 24, y0 + 110, x1 - 24, y1 - 70
+    d.rounded_rectangle((mx0, my0, mx1, my1), radius=10, fill=(16, 16, 18), outline=(50, 55, 62), width=2)
+    d.rounded_rectangle((mx0 + 10, my0 + 10, mx1 - 10, my1 - 10), radius=8, fill=(*SCREEN, 255))
+
+    # Screen top bar
+    d.rectangle((mx0 + 10, my0 + 10, mx1 - 10, my0 + 42), fill=(14, 20, 26))
+    d.ellipse((mx0 + 22, my0 + 20, mx0 + 34, my0 + 32), fill=DANGER)
+    d.text((mx0 + 42, my0 + 26), "LIVE", font=fonts["tiny"], fill=DANGER, anchor="lm")
+    d.text(((mx0 + mx1) // 2, my0 + 26), "CENTRAL OPERATIONS CENTER", font=fonts["bar"], fill=AMBER_SOFT, anchor="mm")
+
+    # 2×2 gas tiles inside screen
+    pad = 18
+    grid_l, grid_t = mx0 + 18, my0 + 52
+    grid_r, grid_b = mx1 - 18, my0 + 300
+    gap = 10
+    tw = (grid_r - grid_l - gap) // 2
+    th = (grid_b - grid_t - gap) // 2
+    status_color = {"OK": GREEN, "WATCH": AMBER, "CRITICAL": DANGER}
 
     for i, gas in enumerate(GASES):
         col, row = i % 2, i // 2
-        tx = inner_l + col * (tw + gap)
-        ty = inner_t + row * (th + gap)
+        tx = grid_l + col * (tw + gap)
+        ty = grid_t + row * (th + gap)
         sc = status_color[gas["status"]]
-
-        d.rounded_rectangle((tx, ty, tx + tw, ty + th), radius=10, fill=(18, 24, 30), outline=(*gas["color"], 140), width=1)
-        d.rectangle((tx, ty, tx + 5, ty + th), fill=(*gas["color"], 230))
-
-        draw_chem(d, tx + 16, ty + 12, gas["base"], gas["sub"], fonts["tile"], fonts["tile_sub"], CREAM)
-        d.text((tx + tw - 14, ty + 18), gas["status"].upper(), font=fonts["tiny"], fill=sc, anchor="ra")
-
-        d.text((tx + 16, ty + 52), gas["value"], font=fonts["value"], fill=gas["color"])
+        d.rounded_rectangle((tx, ty, tx + tw, ty + th), radius=8, fill=(16, 22, 28), outline=(*gas["color"], 130), width=1)
+        d.rectangle((tx, ty, tx + 4, ty + th), fill=(*gas["color"], 230))
+        draw_chem(d, tx + 12, ty + 10, gas["base"], gas["sub"], fonts["tile"], fonts["tile_sub"], CREAM)
+        d.text((tx + tw - 10, ty + 14), gas["status"], font=fonts["tiny"], fill=sc, anchor="ra")
+        d.text((tx + 12, ty + 46), gas["value"], font=fonts["value"], fill=gas["color"])
         vw = int(d.textlength(gas["value"], font=fonts["value"]))
-        d.text((tx + 16 + vw + 8, ty + 64), gas["unit"], font=fonts["unit"], fill=MUTED)
+        d.text((tx + 12 + vw + 6, ty + 56), gas["unit"], font=fonts["unit"], fill=MUTED)
 
-    # Bottom row: gauge + trend
-    bot_y = inner_b + 18
-    gauge_cx = x0 + 150
-    gauge_cy = bot_y + 95
-    draw_gauge(d, gauge_cx, gauge_cy, 78, 0.82, fonts["gauge"], fonts["tiny"])
+    # Gauge + trend inside screen bottom
+    bot_y = grid_b + 14
+    gauge_cx, gauge_cy, radius = mx0 + 120, bot_y + 78, 62
+    bbox = (gauge_cx - radius, gauge_cy - radius, gauge_cx + radius, gauge_cy + radius)
+    d.arc(bbox, 180, 360, fill=(45, 42, 38), width=11)
+    d.arc(bbox, 180, 230, fill=GREEN, width=11)
+    d.arc(bbox, 230, 300, fill=AMBER, width=11)
+    d.arc(bbox, 300, 360, fill=DANGER, width=11)
+    pct = 0.82
+    angle = math.radians(180 + 180 * pct)
+    nx = gauge_cx + int((radius - 14) * math.cos(angle))
+    ny = gauge_cy + int((radius - 14) * math.sin(angle))
+    d.line((gauge_cx, gauge_cy, nx, ny), fill=CREAM, width=3)
+    d.ellipse((gauge_cx - 5, gauge_cy - 5, gauge_cx + 5, gauge_cy + 5), fill=AMBER)
+    d.text((gauge_cx, gauge_cy - 22), "82%", font=fonts["gauge"], fill=DANGER, anchor="mm")
+    d.text((gauge_cx, gauge_cy + 6), "CRITICAL", font=fonts["tiny"], fill=AMBER_SOFT, anchor="mm")
+    d.text((gauge_cx, gauge_cy + 22), "EXPLOSION RISK", font=fonts["tiny"], fill=MUTED, anchor="mm")
 
-    trend_box = (x0 + 260, bot_y, x1 - pad, y1 - 28)
-    draw_trend(d, trend_box, fonts["tiny"])
+    # Trend panel
+    tx0, ty0, tx1, ty1 = mx0 + 210, bot_y, mx1 - 18, my1 - 18
+    d.rounded_rectangle((tx0, ty0, tx1, ty1), radius=6, fill=(6, 10, 14), outline=(*LINE, 90), width=1)
+    d.text((tx0 + 10, ty0 + 6), "TREND  ·  24 HRS", font=fonts["tiny"], fill=DIM)
+    d.text((tx1 - 10, ty0 + 6), "CH₄ ↑  O₂ ↓", font=fonts["tiny"], fill=MUTED, anchor="ra")
+    for i in range(1, 4):
+        gy = ty0 + 24 + i * ((ty1 - ty0 - 36) // 4)
+        d.line((tx0 + 10, gy, tx1 - 10, gy), fill=(35, 40, 46), width=1)
+    n = 20
+    ch4, o2 = [], []
+    for i in range(n):
+        t = i / (n - 1)
+        px = tx0 + 12 + int(t * (tx1 - tx0 - 24))
+        ch4.append((px, ty1 - 12 - int((0.22 + 0.4 * t + 0.28 * t**3) * (ty1 - ty0 - 40))))
+        o2.append((px, ty1 - 12 - int((0.72 - 0.16 * t) * (ty1 - ty0 - 40))))
+    d.line(ch4, fill=DANGER, width=2)
+    d.line(o2, fill=GREEN, width=2)
+
+    # Cabinet footer: logging / AI / early warning strip
+    foot_y = y1 - 52
+    items = [("DATA LOG", TEAL), ("AI RISK", AMBER), ("EARLY WARN", DANGER)]
+    fw = (x1 - x0 - 48) // 3
+    for i, (label, color) in enumerate(items):
+        fx = x0 + 24 + i * fw
+        d.rounded_rectangle((fx, foot_y, fx + fw - 10, foot_y + 32), radius=6, fill=(20, 22, 26), outline=(*color, 120), width=1)
+        d.ellipse((fx + 12, foot_y + 10, fx + 24, foot_y + 22), fill=color)
+        d.text((fx + 32, foot_y + 16), label, font=fonts["tiny"], fill=CREAM, anchor="lm")
 
 
 def build_slide_image() -> Image.Image:
@@ -361,79 +331,84 @@ def build_slide_image() -> Image.Image:
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
 
-    font_eyebrow = load_font(FONT_BODY_SB, 18)
-    font_title = load_font(FONT_TITLE, 40)
-    font_step = load_font(FONT_BODY_B, 15)
-    font_chem = load_font(FONT_BODY_B, 18)
-    font_chem_sub = load_font(FONT_BODY_B, 11)
-    font_chip = load_font(FONT_BODY_B, 28)
-    font_small = load_font(FONT_BODY_SB, 13)
-    font_label = load_font(FONT_BODY, 14)
+    font_eyebrow = load_font(FONT_BODY_SB, 17)
+    font_title = load_font(FONT_TITLE, 36)
+    font_step = load_font(FONT_BODY_B, 14)
+    font_chem = load_font(FONT_BODY_B, 16)
+    font_chem_sub = load_font(FONT_BODY_B, 10)
+    font_chip = load_font(FONT_BODY_B, 24)
+    font_small = load_font(FONT_BODY_SB, 12)
+    font_tiny = load_font(FONT_BODY_SB, 11)
+    font_label = load_font(FONT_BODY, 13)
 
-    fonts_dash = {
-        "bar": load_font(FONT_BODY_B, 15),
-        "tiny": load_font(FONT_BODY_SB, 12),
-        "tile": load_font(FONT_BODY_B, 22),
-        "tile_sub": load_font(FONT_BODY_B, 13),
-        "value": load_font(FONT_BODY_B, 32),
-        "unit": load_font(FONT_BODY, 14),
-        "gauge": load_font(FONT_BODY_B, 26),
+    fonts_cmu = {
+        "cmu_title": load_font(FONT_BODY_B, 16),
+        "bar": load_font(FONT_BODY_B, 13),
+        "tiny": font_tiny,
+        "tile": load_font(FONT_BODY_B, 18),
+        "tile_sub": load_font(FONT_BODY_B, 11),
+        "value": load_font(FONT_BODY_B, 26),
+        "unit": load_font(FONT_BODY, 12),
+        "gauge": load_font(FONT_BODY_B, 22),
     }
 
     # Header
-    draw.text((72, 36), "EARLY WARNING SYSTEM", font=font_eyebrow, fill=AMBER)
-    draw.rounded_rectangle((72, 62, 156, 66), radius=2, fill=AMBER)
-    draw.text((72, 78), "Spontaneous Coal Heating — Gas Monitor", font=font_title, fill=CREAM)
+    draw.text((56, 28), "EARLY WARNING SYSTEM", font=font_eyebrow, fill=AMBER)
+    draw.rounded_rectangle((56, 52, 138, 56), radius=2, fill=AMBER)
+    draw.text((56, 66), "Spontaneous Coal Heating — Gas Monitor", font=font_title, fill=CREAM)
 
-    # ── LEFT: technical node assembly ──
-    left_box = (56, 200, 900, 1020)
-    draw.rounded_rectangle(left_box, radius=20, fill=(*PANEL, 190), outline=(*LINE, 100), width=1)
+    # Flowchart step labels across top of content
+    steps = [
+        (200, "1  SENSE"),
+        (520, "2  FIELD NODE"),
+        (1380, "3  CENTRAL MONITORING UNIT"),
+    ]
+    for x, label in steps:
+        draw.text((x, 145), label, font=font_step, fill=AMBER_SOFT, anchor="mm")
 
-    # Sensors cluster
-    draw.text((200, 230), "GAS SENSORS", font=font_step, fill=TEAL, anchor="mm")
-    sensor_positions = [(130, 360), (270, 360), (130, 540), (270, 540)]
-    for gas, (gx, gy) in zip(GASES, sensor_positions):
-        draw_gas_canister(layer, gx, gy, gas, font_chem, font_chem_sub, scale=1.05)
+    # ── Panel 1+2: sensors + field node ──
+    left = (40, 170, 820, 1040)
+    draw.rounded_rectangle(left, radius=18, fill=(*PANEL, 185), outline=(*LINE, 90), width=1)
 
-    # Signal path: sensors → TIA → MCU
-    draw_arrow(draw, 320, 360, 400, 360, AMBER, 2)
-    draw_arrow(draw, 320, 540, 400, 450, AMBER, 2)
-    draw.text((360, 320), "analog", font=font_label, fill=DIM, anchor="mm")
+    # Sensors
+    draw.text((180, 200), "GAS SENSORS", font=font_step, fill=TEAL, anchor="mm")
+    positions = [(110, 320), (250, 320), (110, 480), (250, 480)]
+    for gas, (gx, gy) in zip(GASES, positions):
+        draw_gas_canister(layer, gx, gy, gas, font_chem, font_chem_sub)
 
-    draw_tia_block(layer, 470, 400, font_small)
-    draw_arrow(draw, 530, 400, 600, 460, AMBER, 2)
+    draw_arrow(draw, 290, 320, 360, 320, AMBER, 2)
+    draw_arrow(draw, 290, 480, 360, 400, AMBER, 2)
+    draw.text((325, 290), "analog", font=font_label, fill=DIM, anchor="mm")
 
-    # ESP32 node (technical centerpiece)
-    draw.text((740, 230), "NODE", font=font_step, fill=AMBER, anchor="mm")
-    draw_mcu_chip(layer, 740, 470, font_chip, font_small)
+    draw_tia(layer, 420, 360, font_small)
+    draw_arrow(draw, 470, 360, 530, 420, AMBER, 2)
 
-    # Power rails
-    draw.line((620, 640, 860, 640), fill=DANGER, width=2)
-    draw.line((620, 656, 860, 656), fill=(80, 80, 90), width=2)
-    draw.text((640, 624), "5V", font=font_label, fill=DANGER, anchor="lm")
-    draw.text((640, 668), "GND", font=font_label, fill=DIM, anchor="lm")
+    draw.text((640, 200), "NODE", font=font_step, fill=AMBER, anchor="mm")
+    draw_esp32(layer, 640, 420, font_chip, font_small)
 
-    # Wireless out
-    draw.text((740, 720), "processed data", font=font_label, fill=MUTED, anchor="mm")
-    # Antenna waves
-    for r in (18, 30, 42):
-        draw.arc((740 - r, 740 - r, 740 + r, 740 + r), 240, 300, fill=AMBER, width=2)
+    # Power into node
+    draw_power_supply(layer, 640, 620, font_small, font_tiny)
+    draw_arrow(draw, 640, 585, 640, 520, AMBER, 2)
 
-    # Flow caption under node panel
+    # Wireless out from node
+    for r in (16, 28, 40):
+        draw.arc((640 - r, 700 - r // 2, 640 + r, 700 + r), 250, 290, fill=AMBER, width=2)
+    draw.text((640, 740), "wireless uplink", font=font_label, fill=MUTED, anchor="mm")
+
     draw.text(
-        ((left_box[0] + left_box[2]) // 2, 980),
+        (430, 980),
         "Sense  →  Amplify  →  Digitize  →  Transmit",
-        font=load_font(FONT_BODY_SB, 16),
+        font=load_font(FONT_BODY_SB, 15),
         fill=MUTED,
         anchor="mm",
     )
 
-    # ── Arrow to dashboard ──
-    draw_arrow(draw, 920, 500, 1020, 500, AMBER, 4)
-    draw.text((970, 470), "wireless", font=font_label, fill=AMBER_SOFT, anchor="mm")
+    # Arrow between field and CMU
+    draw_arrow(draw, 840, 480, 920, 480, AMBER, 4)
+    draw.text((880, 450), "RF / Wi-Fi", font=font_label, fill=AMBER_SOFT, anchor="mm")
 
-    # ── RIGHT: monitoring dashboard ──
-    draw_dashboard(layer, (1040, 200, 1860, 1020), fonts_dash)
+    # ── Panel 3: Central Monitoring Unit ──
+    draw_central_monitoring_unit(layer, (940, 170, 1880, 1040), fonts_cmu)
 
     canvas = Image.alpha_composite(canvas, layer)
     return canvas.convert("RGB")
@@ -451,13 +426,11 @@ def save_pptx(slide_png: Path, out_pptx: Path) -> None:
 
 def main() -> None:
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
-
     slide = build_slide_image()
     repo_png = ROOT / "sensor_node_slide.png"
     repo_pptx = ROOT / "Gas_Sensing_Node_Slide.pptx"
     preview = ARTIFACTS / "sensor_node_slide_preview.png"
     pptx_preview = ARTIFACTS / "Gas_Sensing_Node_Slide.pptx"
-
     slide.save(repo_png, quality=95)
     slide.save(preview, quality=95)
     save_pptx(repo_png, repo_pptx)
